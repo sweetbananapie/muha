@@ -39,85 +39,139 @@ const handleSaved = () => {
 
 <template>
   <div>
-    <h1>Настройки игры</h1>
+    <h1 class="text-lg mb-5">Настройки игры</h1>
 
-    <label class="block py-2">
-      <div>Размер поля (по умолчанию 5x5)</div>
+    <label class="block mb-3">
+      <div>
+        Размер поля
+        <span class="text-sm">(по умолчанию 5x5)</span>
+      </div>
       <input
         autofocus
         type="number"
-        class="border border-[black]"
+        class="border w-full rounded-sm p-2"
         v-model.number="settings.fieldSize"
         placeholder="5"
       />
     </label>
-    <label class="block py-2">
-      <div>Количество ловушек для мух (по умолчанию 0)</div>
+    <label class="block mb-3">
+      <div>
+        Количество ловушек для мух <span class="text-sm">(по умолчанию 0)</span>
+      </div>
       <input
         type="number"
-        class="border border-[black]"
+        class="border w-full rounded-sm p-2"
         v-model.number="settings.trapsCount"
         placeholder="0"
       />
     </label>
 
-    <!-- <label class="block py-2">
+    <!-- <label class="block mb-3">
       <div>Где спавнятся ловушки для мух</div>
       <input
         type="number"
-        class="border border-[black]"
+        class="border w-full rounded-sm p-2"
         v-model="settings.trapsSpawnStrategy"
         placeholder="5"
       />
     </label> -->
 
-    <label class="block py-2">
-      <div>Количество мух (по умолчанию 1)</div>
+    <label class="block mb-3">
+      <div>
+        Количество мух
+        <span class="text-sm">(по умолчанию 1)</span>
+      </div>
       <input
         type="number"
-        class="border border-[black]"
+        :min="1"
+        class="border w-full rounded-sm p-2"
         v-model="settings.fliesCount"
         placeholder="1"
       />
     </label>
-    <!-- <label class="block py-2">
+    <!-- <label class="block mb-3">
       <div>Где спавнятся мухи</div>
       <input
         type="number"
-        class="border border-[black]"
+        class="border w-full rounded-sm p-2"
         v-model="settings.fliesSpawnStrategy"
         placeholder="5"
       />
     </label> -->
-    <div>Сколько мух делают ход за одну итерацию</div>
-    <select name="movementStrategy" v-model="settings.movementStrategy">
-      <option v-for="item in ['all', 'one', 'randomButOne']" :value="item">
-        {{ item }}
-      </option>
-    </select>
+    <!-- <label class="block mb-3">
+      <div>Сколько мух делают ход за одну итерацию</div>
+      <select
+        name="movementStrategy"
+        v-model="settings.movementStrategy"
+        class="border w-full rounded-sm p-2"
+      >
+        <option
+          v-for="item in [
+            'все за один ход',
+            'одна случайная',
+            'одна или несколько случайных',
+            'одна за ход',
+          ]"
+          :value="item"
+        >
+          {{ item }}
+        </option>
+      </select>
+    </label> -->
 
-    <label class="block py-2">
-      <input type="checkbox" v-model="settings.allowDiagonalMoves" />
-      <span>Можно ли мухам двигаться по диагонали</span>
+    <label class="block mb-3">
+      <div>Можно ли мухам двигаться по диагонали</div>
+      <span class="text-sm">(по умолчанию нет)</span>
+      <select
+        name="movementStrategy"
+        v-model="settings.allowDiagonalMoves"
+        class="border w-full rounded-sm p-2"
+      >
+        <option
+          v-for="item in [
+            { title: 'Да', value: true },
+            { title: 'Нет', value: false },
+          ]"
+          :value="item.value"
+        >
+          {{ item.title }}
+        </option>
+      </select>
     </label>
 
-    <label class="block py-2">
-      <input type="checkbox" v-model="settings.allowFliesCollisions" />
-      <span>
-        Можно ли мухам сталкиваться друг с другом. <br />
-        Предупреждение: этот параметр не влияет на поведение мухи, если она
-        шагает в ловушку или за пределы поля, даже если на координате уже есть
-        муха
-      </span>
+    <label class="block mb-3">
+      <div>Может ли несколько мух быть в одной клетке</div>
+      <div class="text-sm">
+        <span class="text-sm">(по умолчанию нет)</span>
+      </div>
+      <div class="text-sm">
+        * этот параметр не влияет на поведение мухи, если она летит в ловушку, в
+        которой уже есть другая муха
+      </div>
+      <select
+        name="movementStrategy"
+        v-model="settings.allowFliesCollisions"
+        class="border w-full rounded-sm p-2"
+      >
+        <option
+          v-for="item in [
+            { title: 'Нет', value: false },
+            { title: 'Да', value: true },
+          ]"
+          :value="item.value"
+        >
+          {{ item.title }}
+        </option>
+      </select>
     </label>
   </div>
 
-  <div class="mt-auto py-4">
+  <div class="flex flex-col gap-4 justify-center py-4 mt-auto">
     <button
       @click="handleSaved"
-      class="border border-[green] p-3 mx-auto block"
+      class="p-2 border-[4px] rounded-[10px] border-my-green text-my-green font-bold"
     >
-      Начать игру
+      <slot name="buttonText">Сохранить настройки</slot>
     </button>
   </div>
 </template>

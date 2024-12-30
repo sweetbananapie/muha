@@ -2,7 +2,12 @@
 export default {
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'my-purple': '#967adc',
+        'my-green': '#78c36e'
+      }
+    },
   },
   plugins: [],
 };

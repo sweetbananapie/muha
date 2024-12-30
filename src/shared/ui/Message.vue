@@ -1,8 +1,8 @@
 <template>
   <div
     v-if="currentMessage"
-    class="absolute top-1/2 left-1/2 z-50 p-4 bg-gray-800 text-white rounded-lg shadow-lg text-center"
-    :class="{ 'animate-fade-out': fadingOut, 'opacity-100': !fadingOut }"
+    class="absolute top-1/2 left-1/2 z-50 p-4 bg-my-purple text-white rounded-lg shadow-lg text-center"
+    :class="{ 'animate-fade-out': fadingOut, visible: !fadingOut }"
     style="transform: translate(-50%, -50%); transform-origin: top left"
     @animationend="handleAnimationEnd"
   >
@@ -12,6 +12,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import playText from "../lib/play-text";
 
 const props = defineProps<{
   messages: string[]; // Массив строк для отображения
@@ -27,6 +28,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 const showNextMessage = () => {
   if (messageIndex < props.messages.length) {
     currentMessage.value = props.messages[messageIndex];
+    playText(currentMessage.value!);
     fadingOut.value = false;
 
     // Устанавливаем таймер на завершение текущего сообщения
@@ -61,10 +63,10 @@ watch(
 );
 </script>
 
-<style>
+<style scoped>
 @keyframes fadeOut {
   from {
-    opacity: 1;
+    opacity: 0.8;
     transform: scale(1) translate(-50%, -50%);
   }
   to {
@@ -75,7 +77,7 @@ watch(
 .animate-fade-out {
   animation: fadeOut 0.5s ease-in-out forwards;
 }
-.opacity-100 {
-  opacity: 1;
+.visible {
+  opacity: 0.8;
 }
 </style>

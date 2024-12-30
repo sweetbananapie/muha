@@ -1,66 +1,76 @@
 <script setup lang="ts">
-import { useGame, useOptions } from "@/entities/game";
-import { CustomizeGame, PlayGame } from "@/features/game";
-import { ref } from "vue";
+import { useGame, useOptions, useProgress } from "@/entities/game";
+import { CustomizeGame, PlayGame, SeeMenu } from "@/features/game";
+import Message from "@/shared/ui/Message.vue";
+import { nextTick, ref } from "vue";
 
 const { options } = useOptions();
 const { game, flies, traps, fieldSize, startGame, nextStep } = useGame();
+const progress = useProgress();
+
 const visible = ref(true);
 const messages = ref<string[]>([]);
 
-const handleSaveSettings = () => {
+const handleStart = async () => {
+  game.value = null;
+  await nextTick();
+  startGame(progress.recomendedOptions.value);
+  visible.value = true;
+};
+const handleStartCustom = async () => {
+  game.value = null;
+  await nextTick();
   startGame(options.value);
   visible.value = true;
-  messages.value = ['Запомните положение мухи и нажмите "Поехали!"'];
+};
+const handleCustomize = () => {
+  messages.value = [];
+  isCustom.value = true;
 };
 
 const handleLeave = () => {
+  isCustom.value = false;
   game.value = null;
 };
 
-const handleStart = () => {
-  messages.value = nextStep() || [];
+const handleLoose = () => {
+  progress.addLose();
 };
-
-const handleCatch = () => {
-  const isCatch = flies.value.some((item) => item.isInTrap || item.isOutside);
-  visible.value = true;
-  if (isCatch) {
-    messages.value = ["Вы выиграли", "Все равно лох"];
-  } else {
-    messages.value = ["Вы проебали", "Лох"];
-  }
+const handleWin = () => {
+  progress.addWin();
 };
-const handleFree = () => {
-  const isFree = flies.value.every((item) => !item.isInTrap && !item.isOutside);
-  if (isFree) {
-    messages.value = nextStep() || [];
-  } else {
-    visible.value = true;
-    messages.value = ["Вы проебали", "Лох"];
-  }
-};
+const isCustom = ref(false);
 </script>
 
 <template>
-  <div class="max-w-[450px] p-4 mx-auto h-[100vh] flex flex-col">
-    <CustomizeGame
-      v-if="!game"
-      v-model:settings="options"
-      @saved="handleSaveSettings"
-    />
+  <div class="absolute inset-0">
+    <div class="!h-full max-w-[450px] p-4 mx-auto flex flex-col">
+      <SeeMenu
+        v-if="!game && !isCustom"
+        @customize="handleCustomize"
+        @start="handleStart"
+      ></SeeMenu>
 
-    <PlayGame
-      v-else
-      :field-size
-      :flies
-      :traps
-      :messages
-      v-model:visible="visible"
-      @leave="handleLeave()"
-      @start="handleStart()"
-      @catch="handleCatch()"
-      @free="handleFree()"
-    />
+      <CustomizeGame
+        v-if="!game && isCustom"
+        v-model:settings="options"
+        @saved="handleStartCustom"
+      />
+
+      <PlayGame
+        v-if="game"
+        :field-size
+        :flies
+        :traps
+        :next-step="nextStep"
+        v-model:visible="visible"
+        :countWinsAndLoses="!isCustom"
+        @leave="handleLeave()"
+        @loose="handleLoose()"
+        @win="handleWin()"
+        @restart="!isCustom ? handleStart() : handleStartCustom()"
+      />
+      <Message :messages="[...messages]" :duration="1000"></Message>
+    </div>
   </div>
 </template>

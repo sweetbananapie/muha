@@ -1,6 +1,10 @@
 export type Coordinate = { x: number; y: number; ru?: string; en?: string };
 
-type MovementStrategy = "all" | "one" | "one+random";
+type MovementStrategy =
+  | "все за один ход"
+  | "одна случайная"
+  | "одна или несколько случайных"
+  | "одна за ход";
 
 export interface Fly {
   id: any;
@@ -48,17 +52,20 @@ export default class GameEngine {
   public flies: Fly[];
   public traps: Coordinate[];
 
+  public step: number;
+
   constructor(options: Options = {}) {
+    this.step = 0;
     this.fieldSize = options.fieldSize ?? 5;
     this.allowFliesCollisions = options.allowFliesCollisions || false;
-    this.movementStrategy = options.movementStrategy ?? "all";
+    this.movementStrategy = options.movementStrategy ?? "одна случайная";
 
-    this.allowedFlyMovements = this.initializeAllowedDirections(options);
+    this.allowedFlyMovements = this.initializeAllowedFlyMovements(options);
     this.traps = this.initializeTraps(options);
     this.flies = this.initializeFlies(options);
   }
 
-  private initializeAllowedDirections(options: Options): Coordinate[] {
+  private initializeAllowedFlyMovements(options: Options): Coordinate[] {
     const allowedDirections = [
       { x: 0, y: 1, en: "Down", ru: "Вниз" }, //
       { x: 0, y: -1, en: "Up", ru: "Вверх" }, //
@@ -70,14 +77,14 @@ export default class GameEngine {
         { x: 1, y: 1, en: "up-right", ru: "Вниз и Вправо" }, // Diagonal
         { x: -1, y: -1, en: "down-left", ru: "Вверх и Влево" }, // Diagonal
         { x: 1, y: -1, en: "down-right", ru: "Вверх и Вправо" }, // Diagonal
-        { x: -1, y: 1, en: "up-left", ru: "Вниз и Налево" } // Diagonal )
+        { x: -1, y: 1, en: "up-left", ru: "Вниз и Влево" } // Diagonal )
       );
     }
     return allowedDirections;
   }
 
   private initializeTraps(options: Options): Coordinate[] {
-    const trapsCount = options.trapsCount ?? 1;
+    const trapsCount = Math.max(options.trapsCount ?? 0, 0);
     const spawnStrategy = options.trapsSpawnStrategy ?? "random";
 
     const traps = [];
@@ -111,7 +118,7 @@ export default class GameEngine {
   }
 
   private initializeFlies(options: Options): Fly[] {
-    const fliesCount = options.fliesCount ?? 1;
+    const fliesCount = Math.max(options.fliesCount ?? 1, 1);
     const spawnStrategy = options.fliesSpawnStrategy ?? "random";
 
     const flies: Fly[] = [];
@@ -190,16 +197,32 @@ export default class GameEngine {
       this.flies.map(({ position }) => position)
     );
   }
-  private getRandomDirection(): Coordinate {
-    return this.allowedFlyMovements[
-      Math.floor(Math.random() * this.allowedFlyMovements.length)
-    ];
+  private getRandomDirection(flyName = "Муха"): Coordinate {
+    const move =
+      this.allowedFlyMovements[
+        Math.floor(Math.random() * this.allowedFlyMovements.length)
+      ];
+
+    let ru = `${flyName} улетела ${move.ru}`;
+
+    if (this.step > 3 && this.flies.length === 1) {
+      ru = `Улетела ${move.ru}`;
+    }
+    if (this.step > 5 && this.flies.length === 1) {
+      ru = `${move.ru}`;
+    }
+
+    return {
+      ...move,
+      ru,
+    };
   }
 
   public nextStep() {
+    this.step++;
     // Определяем, кто будет двигаться
     // const fliesToMove =
-    //   this.movementStrategy === "all"
+    //   this.movementStrategy === "все за один ход"
     //     ? this.flies
     //     : this.movementStrategy === "one"
     //     ? [this.flies[Math.floor(Math.random() * this.flies.length)]]
@@ -211,16 +234,21 @@ export default class GameEngine {
     );
 
     const fliesToMove = (() => {
-      if (this.movementStrategy === "all") {
+      if (this.movementStrategy === "все за один ход") {
         return validFlies;
       }
 
-      if (this.movementStrategy === "one") {
+      if (this.movementStrategy === "одна случайная") {
         const randomFly =
           validFlies[Math.floor(Math.random() * validFlies.length)];
         return randomFly ? [randomFly] : [];
       }
 
+      if (this.movementStrategy === "одна за ход") {
+        throw Error("Данная стратегия еще не реализована");
+      }
+
+      // this.movementStrategy === "одна или несколько случайных"
       if (validFlies.length > 0) {
         const randomFlies = validFlies.filter(() => Math.random() > 0.5);
         // Если случайно ни одна муха не выбрана, то добавляем хотя бы одну
@@ -239,7 +267,9 @@ export default class GameEngine {
       let isMovingOutside: boolean;
 
       do {
-        nextStepDirection = this.getRandomDirection();
+        nextStepDirection = this.getRandomDirection(
+          this.flies.length > 1 ? fly.id : "Муха"
+        );
         newPosition = {
           ...nextStepDirection,
           x: fly.position.x + nextStepDirection.x,
@@ -256,8 +286,6 @@ export default class GameEngine {
       fly.isInTrap = isMovingToTrap;
       fly.isOutside = isMovingOutside;
     }
-
-    // TODO вернуть какая муху куда наступила
 
     return fliesToMove.map((item) => ({
       id: item.id,
