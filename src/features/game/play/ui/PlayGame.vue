@@ -96,7 +96,7 @@ const handleCatch = () => {
     messages.value = ["Вы выиграли"];
     if (props.countWinsAndLoses) emit("win");
   } else {
-    messages.value = ["Вы проиграли"];
+    messages.value = ["Вы проиграли\n\nМуха не в ловушке"];
     if (props.countWinsAndLoses) emit("loose");
   }
 };
@@ -112,7 +112,7 @@ const handleFree = () => {
     visible.value = true;
     endOfGame.value = true;
     if (props.countWinsAndLoses) emit("loose");
-    messages.value = ["Вы проиграли"];
+    messages.value = ["Вы проиграли\n\nМуха в ловушке"];
   }
 };
 const handleRestart = () => {
@@ -121,12 +121,22 @@ const handleRestart = () => {
 </script>
 
 <template>
-  <div class="relative flex-grow-0 flex-shrink-0">
+  <div class="relative h-[50px] m-4 p-4">
+    <Message
+      :messages="[...messages]"
+      :duration="step ? 1000 : 10000"
+    ></Message>
+  </div>
+  <div
+    class="relative flex-grow-0 flex-shrink-1 overflow-auto"
+    :class="{ 'eye-close': !visible }"
+  >
     <div
       class="grid w-full"
       :style="{
         gridTemplateRows: `repeat(${fieldSize + 2}, 1fr)`,
         gridTemplateColumns: `repeat(${fieldSize + 2}, 1fr)`,
+        visibility: visible ? 'visible' : 'hidden',
       }"
     >
       <template v-for="y in range(-1, fieldSize)">
@@ -149,10 +159,6 @@ const handleRestart = () => {
         </div>
       </template>
     </div>
-    <Message
-      :messages="[...messages]"
-      :duration="step ? 1000 : 10000"
-    ></Message>
   </div>
 
   <div class="flex flex-col gap-4 justify-center py-4 mt-auto">
@@ -192,7 +198,7 @@ const handleRestart = () => {
         class="p-2 border-[4px] rounded-[10px] border-my-green text-my-green font-bold"
         @click="handleRestart"
       >
-        Играть снова
+        Играть ещё!
       </button>
     </template>
   </div>
@@ -204,10 +210,17 @@ const handleRestart = () => {
   background-size: 90% auto, 90% auto;
   @apply w-auto aspect-square relative overflow-visible;
 }
+.eye-close {
+  background: transparent center no-repeat;
+
+  mask: url(../../../../shared/assets/images/eye-close.svg) no-repeat center;
+  mask-size: 100 auto;
+  @apply bg-my-purple opacity-80;
+}
 
 .cell {
   /* сеточка */
-  @apply border-[4px];
+  @apply border-[4px] dark:border-gray-600;
 }
 .edge {
   @apply border-none;
@@ -240,8 +253,13 @@ const handleRestart = () => {
 
   content: "";
   @apply absolute inset-0;
-}
 
+  animation: fly-behavior 5s infinite;
+}
+.fly.visible.edge::before,
+.fly.visible.trap::before {
+  animation: shake 0.5s infinite;
+}
 .edge.fly,
 .trap.fly {
   @apply relative;
@@ -264,5 +282,75 @@ const handleRestart = () => {
 }
 .visible .label-text {
   @apply opacity-100;
+}
+
+@keyframes fly-behavior {
+  0%,
+  25%,
+  100% {
+    transform: rotate(150deg);
+  }
+
+  30%,
+  45% {
+    transform: rotate(25deg);
+  }
+
+  50%,
+  70% {
+    transform: rotate(-20deg);
+  }
+
+  75%,
+  95% {
+    transform: rotate(65deg);
+  }
+}
+
+@keyframes shake {
+  0% {
+    top: 0;
+    left: 0;
+  }
+  10% {
+    top: -2px;
+    left: -2px;
+  }
+  20% {
+    top: 2px;
+    left: 2px;
+  }
+  30% {
+    top: -1px;
+    left: 1px;
+  }
+  40% {
+    top: 1px;
+    left: -1px;
+  }
+  50% {
+    top: 0;
+    left: 0;
+  }
+  60% {
+    top: -2px;
+    left: 2px;
+  }
+  70% {
+    top: 2px;
+    left: -2px;
+  }
+  80% {
+    top: -1px;
+    left: 1px;
+  }
+  90% {
+    top: 1px;
+    left: -1px;
+  }
+  100% {
+    top: 0;
+    left: 0;
+  }
 }
 </style>

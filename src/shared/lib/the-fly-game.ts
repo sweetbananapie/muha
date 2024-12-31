@@ -128,8 +128,25 @@ export default class GameEngine {
       let isTakenByFly = false;
 
       if (spawnStrategy === "center") {
-        throw new Error("Not available spawn strategy for now. ");
-        // TODO: center spawn strategy
+        if (fliesCount > 1) {
+          throw new Error("Center spawn strategy supports only one fly.");
+        }
+        if (this.fieldSize % 2 === 0) {
+          throw new Error("Center spawn strategy requires an odd-sized field.");
+        }
+
+        const center = Math.floor(this.fieldSize / 2);
+        position = { x: center, y: center };
+
+        isTakenByTrap = this.isTakenCoordinate(position, this.traps);
+        isTakenByFly = this.isTakenCoordinate(
+          position,
+          flies.map(({ position }) => position)
+        );
+
+        if (isTakenByTrap || isTakenByFly) {
+          throw new Error("Center position is already taken.");
+        }
       } else if (spawnStrategy === "random") {
         do {
           position = {
@@ -265,8 +282,12 @@ export default class GameEngine {
       let newPosition: Coordinate;
       let isMovingToTrap: boolean;
       let isMovingOutside: boolean;
+      let isStupidFirstStepLose: boolean;
 
+      let i = 0;
       do {
+        console.log({ i });
+        ++i;
         nextStepDirection = this.getRandomDirection(
           this.flies.length > 1 ? fly.id : "Муха"
         );
@@ -277,10 +298,19 @@ export default class GameEngine {
         };
         isMovingToTrap = this.isInTrap(newPosition);
         isMovingOutside = this.isOutside(newPosition);
+
+        // Если step равен 1 или 2, проверяем, чтобы ход не был проигрышным
+
+        isStupidFirstStepLose =
+          this.step < 3 && (isMovingToTrap || isMovingOutside);
+        if (isStupidFirstStepLose) {
+          console.log("Генерируем новый ход");
+          continue; // Генерируем новый ход
+        }
+
         if (this.allowFliesCollisions) break;
         if (isMovingToTrap || isMovingOutside) break;
-        // TODO проверка, что муха не улетит на первом же ходу
-      } while (this.isCollisionToFly(newPosition));
+      } while (this.isCollisionToFly(newPosition) || isStupidFirstStepLose);
 
       fly.position = newPosition;
       fly.isInTrap = isMovingToTrap;

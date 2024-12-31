@@ -2,13 +2,16 @@ import { useLocalStorage } from "@vueuse/core";
 import dayjs from "dayjs";
 import { computed } from "vue";
 
-const LEVEL_UP_WINS = 20;
+const LEVEL_UP_WINS = 10;
+const MAX_LEVEL = 12;
+
 const DEFAULT_OPTIONS = {
   fieldSize: 5,
   fliesCount: 1,
   trapsCount: 0,
   allowDiagonalMoves: false,
   allowFliesCollisions: false,
+  fliesSpawnStrategy: "random" as "random" | "center",
 };
 
 export default () => {
@@ -35,8 +38,8 @@ export default () => {
   // Максимальный рекорд дней подряд, когда была хотя бы одна игра
   const daysRecord = useLocalStorage("daysRecord", 0);
 
-  const level = useLocalStorage("level", 0);
-  const selectedLevel = useLocalStorage("selectedLevel", 0);
+  const level = useLocalStorage("level", 1);
+  const selectedLevel = useLocalStorage("selectedLevel", 1);
 
   const recomendedOptions = computed(() => {
     const currentLevel = level.value;
@@ -44,25 +47,30 @@ export default () => {
     // Параметры зависят от текущего уровня
     const options = { ...DEFAULT_OPTIONS };
 
-    if (currentLevel >= 1) options.allowDiagonalMoves = true;
-    if (currentLevel >= 2) options.fieldSize = 6;
-    if (currentLevel >= 3) options.fieldSize = 7;
-    if (currentLevel >= 4) options.fieldSize = 8;
-    if (currentLevel >= 5) options.fieldSize = 9;
-    if (currentLevel >= 6) options.fieldSize = 10;
-    if (currentLevel >= 7) {
+    if (currentLevel >= 2) options.allowDiagonalMoves = true;
+    if (currentLevel >= 3) options.fieldSize = 6;
+    if (currentLevel >= 4) options.fieldSize = 7;
+    if (currentLevel >= 5) options.fieldSize = 8;
+    if (currentLevel >= 6) options.fieldSize = 9;
+    if (currentLevel >= 7) options.fieldSize = 10;
+    if (currentLevel >= 8) {
       options.fliesCount = 2;
       options.allowDiagonalMoves = false;
     }
-    if (currentLevel >= 8) options.allowDiagonalMoves = true;
-    if (currentLevel >= 9) {
+    if (currentLevel >= 9) options.allowDiagonalMoves = true;
+    if (currentLevel >= 10) {
       options.trapsCount = 1;
       options.allowDiagonalMoves = false;
     }
-    if (currentLevel >= 10) options.allowDiagonalMoves = true;
-    if (currentLevel >= 11) {
+    if (currentLevel >= 11) options.allowDiagonalMoves = true;
+    if (currentLevel >= 12) {
       options.trapsCount = 2;
       options.allowDiagonalMoves = false;
+    }
+
+    // отдельная настройка для fliesSpawnStrategy
+    if (options.fieldSize % 2 && options.fliesCount === 1) {
+      options.fliesSpawnStrategy = "center";
     }
 
     return options;
@@ -104,7 +112,14 @@ export default () => {
     }
   };
 
+  const isMaxLevel = computed(() => level.value >= 11);
+  const canPlayCustomGames = computed(() => games.value > 1);
+
   return {
+    LEVEL_UP_WINS,
+    MAX_LEVEL,
+    DEFAULT_OPTIONS,
+
     games,
     winsRecord,
     dateRegister,
@@ -115,6 +130,9 @@ export default () => {
     addLose,
     level,
     selectedLevel,
-    _lastPlayed, // for tests
+    isMaxLevel,
+    canPlayCustomGames,
+    // for tests
+    _lastPlayed,
   };
 };

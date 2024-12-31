@@ -38,7 +38,7 @@ const handleSaved = () => {
 </script>
 
 <template>
-  <div>
+  <div class="relative flex-grow-0 flex-shrink-1 overflow-y-auto">
     <h1 class="text-lg mb-5">Настройки игры</h1>
 
     <label class="block mb-3">
@@ -171,7 +171,7 @@ const handleSaved = () => {
       @click="handleSaved"
       class="p-2 border-[4px] rounded-[10px] border-my-green text-my-green font-bold"
     >
-      <slot name="buttonText">Сохранить настройки</slot>
+      <slot name="buttonText">Играть!</slot>
     </button>
   </div>
 </template>
