@@ -64,6 +64,18 @@ const handleBack = () => {
     </label>
     <label class="block mb-3">
       <div>
+        Минимальное кол-во ходов мухи
+        <div class="text-sm">(по умолчанию 3)</div>
+      </div>
+      <input
+        type="number"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500 w-full rounded-md mt-2 p-2 text-center mb-4"
+        v-model.number="settings.fliesMinimumSteps"
+        placeholder="3"
+      />
+    </label>
+    <label class="block mb-3">
+      <div>
         Количество ловушек для мух <span class="text-sm">(по умолчанию 0)</span>
       </div>
       <input

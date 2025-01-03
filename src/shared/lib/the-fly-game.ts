@@ -37,6 +37,9 @@ export interface Options {
   allowDiagonalMoves?: boolean;
   /** Можно ли мухам сталкиваться друг с другом. Предупреждение: этот параметр не влияет на поведение мухи, если она шагает в ловушку или за пределы поля, даже если на координате уже есть муха */
   allowFliesCollisions?: boolean;
+
+  /** Минимальное кол-во ходов, которые сделает муха не попав в ловушку */
+  fliesMinimumSteps?: number;
 }
 
 /**
@@ -47,6 +50,7 @@ export default class GameEngine {
   private allowFliesCollisions: boolean;
   private movementStrategy: MovementStrategy;
   private allowedFlyMovements: Coordinate[];
+  private fliesMinimumSteps: number;
 
   public fieldSize: number;
   public flies: Fly[];
@@ -57,6 +61,7 @@ export default class GameEngine {
   constructor(options: Options = {}) {
     this.step = 0;
     this.fieldSize = options.fieldSize || 5;
+    this.fliesMinimumSteps = options.fliesMinimumSteps || 3;
     this.allowFliesCollisions = options.allowFliesCollisions || false;
     this.movementStrategy = options.movementStrategy ?? "одна случайная";
 
@@ -302,7 +307,8 @@ export default class GameEngine {
         // Если step равен 1 или 2, проверяем, чтобы ход не был проигрышным
 
         isStupidFirstStepLose =
-          this.step < 3 && (isMovingToTrap || isMovingOutside);
+          this.step < this.fliesMinimumSteps &&
+          (isMovingToTrap || isMovingOutside);
         if (isStupidFirstStepLose) {
           console.log("Генерируем новый ход");
           continue; // Генерируем новый ход

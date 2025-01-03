@@ -124,6 +124,12 @@ export default () => {
   const isMaxLevel = computed(() => level.value >= MAX_LEVEL);
   const canPlayCustomGames = computed(() => games.value > 1);
 
+  const beforeUse = () => {
+    syncMaxLevel();
+  };
+
+  beforeUse();
+
   return {
     LEVEL_UP_WINS,
     MIN_LEVEL,
@@ -136,6 +142,7 @@ export default () => {
     daysPlayed,
     daysRecord,
     recomendedOptions,
+    syncMaxLevel,
     addWin,
     addLose,
     level,
