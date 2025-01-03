@@ -76,6 +76,9 @@ export default () => {
     return options;
   });
 
+  const syncMaxLevel = () =>
+    (maxAchievedLevel.value = Math.max(level.value, maxAchievedLevel.value));
+
   const addWin = () => {
     games.value++;
     winsRecord.value++;
@@ -102,7 +105,7 @@ export default () => {
     ) {
       level.value++;
       // увеличить максимально достигнутый левел
-      maxAchievedLevel.value = Math.max(level.value, maxAchievedLevel.value);
+      syncMaxLevel();
     }
   };
 
