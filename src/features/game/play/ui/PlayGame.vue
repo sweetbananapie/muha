@@ -121,7 +121,7 @@ const handleRestart = () => {
 </script>
 
 <template>
-  <div class="relative h-[50px] m-4 p-4">
+  <div class="relative h-[100px]">
     <Message
       :messages="[...messages]"
       :duration="step ? 1000 : 10000"
@@ -220,7 +220,9 @@ const handleRestart = () => {
 
 .cell {
   /* сеточка */
-  @apply border-[4px] dark:border-gray-600;
+
+  /* @apply border-[4px] dark:border-gray-600; */
+  @apply border-[4px] dark:border-[#967adc66] border-[#967adc77];
 }
 .edge {
   @apply border-none;

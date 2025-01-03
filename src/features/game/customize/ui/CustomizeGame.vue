@@ -30,16 +30,25 @@ import { reactive, ref } from "vue";
 
 const settings = defineModel<Options>("settings", { required: true });
 
-const emits = defineEmits(["saved"]);
+const emits = defineEmits(["saved", "back"]);
 
 const handleSaved = () => {
   emits(`saved`);
 };
+const handleBack = () => {
+  emits(`back`);
+};
 </script>
 
 <template>
-  <div class="relative flex-grow-0 flex-shrink-1 overflow-y-auto">
-    <h1 class="text-lg mb-5">Настройки игры</h1>
+  <div class="relative flex-grow-0 flex-shrink-1 overflow-y-auto text-center">
+    <h1 class="text-lg mb-2">Мои настройки игры</h1>
+    <div class="mb-5 opacity-80">
+      Не влияет на уровень и кол-во побед подряд
+    </div>
+    <div class="mb-5 opacity-80">
+      (Осторожно, игру можно сломать, если настроить неаккуратно!)
+    </div>
 
     <label class="block mb-3">
       <div>
@@ -47,9 +56,8 @@ const handleSaved = () => {
         <span class="text-sm">(по умолчанию 5x5)</span>
       </div>
       <input
-        autofocus
         type="number"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500 w-full rounded-md mt-2 p-2 text-center mb-4"
         v-model.number="settings.fieldSize"
         placeholder="5"
       />
@@ -60,7 +68,7 @@ const handleSaved = () => {
       </div>
       <input
         type="number"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500 w-full rounded-md mt-2 p-2 text-center mb-4"
         v-model.number="settings.trapsCount"
         placeholder="0"
       />
@@ -70,7 +78,7 @@ const handleSaved = () => {
       <div>Где спавнятся ловушки для мух</div>
       <input
         type="number"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500  w-full rounded-md mt-2 p-2 text-center mb-4"
         v-model="settings.trapsSpawnStrategy"
         placeholder="5"
       />
@@ -84,7 +92,7 @@ const handleSaved = () => {
       <input
         type="number"
         :min="1"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500 w-full rounded-md mt-2 p-2 text-center mb-4"
         v-model="settings.fliesCount"
         placeholder="1"
       />
@@ -93,7 +101,7 @@ const handleSaved = () => {
       <div>Где спавнятся мухи</div>
       <input
         type="number"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500  w-full rounded-md mt-2 p-2 text-center mb-4"
         v-model="settings.fliesSpawnStrategy"
         placeholder="5"
       />
@@ -103,7 +111,7 @@ const handleSaved = () => {
       <select
         name="movementStrategy"
         v-model="settings.movementStrategy"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500  w-full rounded-md mt-2 p-2 text-center mb-4"
       >
         <option
           v-for="item in [
@@ -125,7 +133,7 @@ const handleSaved = () => {
       <select
         name="movementStrategy"
         v-model="settings.allowDiagonalMoves"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500 w-full rounded-md mt-2 p-2 text-center mb-4"
       >
         <option
           v-for="item in [
@@ -151,7 +159,7 @@ const handleSaved = () => {
       <select
         name="movementStrategy"
         v-model="settings.allowFliesCollisions"
-        class="border w-full rounded-sm p-2"
+        class="bg-gray-200 dark:bg-gray-700 border border-gray-500 w-full rounded-md mt-2 p-2 text-center mb-4"
       >
         <option
           v-for="item in [
@@ -168,10 +176,16 @@ const handleSaved = () => {
 
   <div class="flex flex-col gap-4 justify-center py-4 mt-auto">
     <button
-      @click="handleSaved"
-      class="p-2 border-[4px] rounded-[10px] border-my-green text-my-green font-bold"
+      @click="handleBack"
+      class="p-3 border-4 rounded-lg border-my-purple text-my-purple font-bold"
     >
-      <slot name="buttonText">Играть!</slot>
+      Отмена! Галя!
+    </button>
+    <button
+      @click="handleSaved"
+      class="p-3 border-4 rounded-lg border-my-green text-my-green font-bold"
+    >
+      Начать игру!
     </button>
   </div>
 </template>

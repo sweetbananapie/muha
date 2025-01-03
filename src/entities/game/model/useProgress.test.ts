@@ -28,7 +28,7 @@ describe("useGameLogic", () => {
     expect(logic.winsRecord.value).toBe(0);
     expect(logic.daysRecord.value).toBe(0);
     expect(logic.level.value).toBe(0);
-    expect(logic.selectedLevel.value).toBe(0);
+    expect(logic.maxAchievedLevel.value).toBe(0);
   });
 
   it("должен увеличивать количество игр и побед при вызове addWin", () => {

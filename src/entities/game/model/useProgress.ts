@@ -3,7 +3,9 @@ import dayjs from "dayjs";
 import { computed } from "vue";
 
 const LEVEL_UP_WINS = 10;
+const MIN_LEVEL = 1;
 const MAX_LEVEL = 12;
+const STORAGE_PREFFIX = "";
 
 const DEFAULT_OPTIONS = {
   fieldSize: 5,
@@ -14,18 +16,16 @@ const DEFAULT_OPTIONS = {
   fliesSpawnStrategy: "random" as "random" | "center",
 };
 
-export default () => {
-  const games = useLocalStorage("games", 0);
-  const winsRecord = useLocalStorage("winsRecord", 0);
+const useStorage = <T>(key: string, value: T) => {
+  return useLocalStorage(`${STORAGE_PREFFIX}${key}`, value);
+};
 
-  const dateRegister = useLocalStorage(
-    "dateStart",
-    dayjs().format("YYYY-MM-DD")
-  );
-  const _lastPlayed = useLocalStorage(
-    "lastPlayed",
-    dayjs().format("YYYY-MM-DD")
-  );
+export default () => {
+  const games = useStorage("games", 0);
+  const winsRecord = useStorage("winsRecord", 0);
+
+  const dateRegister = useStorage("dateStart", dayjs().format("YYYY-MM-DD"));
+  const _lastPlayed = useStorage("lastPlayed", dayjs().format("YYYY-MM-DD"));
 
   // Сколько дней сыграно хотя бы одна игра
   const daysPlayed = computed(() => {
@@ -36,10 +36,10 @@ export default () => {
   });
 
   // Максимальный рекорд дней подряд, когда была хотя бы одна игра
-  const daysRecord = useLocalStorage("daysRecord", 0);
+  const daysRecord = useStorage("daysRecord", 0);
 
-  const level = useLocalStorage("level", 1);
-  const selectedLevel = useLocalStorage("selectedLevel", 1);
+  const level = useStorage("level", 1);
+  const maxAchievedLevel = useStorage("maxAchievedLevel", 1);
 
   const recomendedOptions = computed(() => {
     const currentLevel = level.value;
@@ -95,8 +95,14 @@ export default () => {
     }
 
     // Уровень апа каждый n игр
-    if (winsRecord.value && winsRecord.value % LEVEL_UP_WINS === 0) {
+    if (
+      level.value < MAX_LEVEL &&
+      winsRecord.value &&
+      winsRecord.value % LEVEL_UP_WINS === 0
+    ) {
       level.value++;
+      // увеличить максимально достигнутый левел
+      maxAchievedLevel.value = Math.max(level.value, maxAchievedLevel.value);
     }
   };
 
@@ -112,11 +118,12 @@ export default () => {
     }
   };
 
-  const isMaxLevel = computed(() => level.value >= 11);
+  const isMaxLevel = computed(() => level.value >= MAX_LEVEL);
   const canPlayCustomGames = computed(() => games.value > 1);
 
   return {
     LEVEL_UP_WINS,
+    MIN_LEVEL,
     MAX_LEVEL,
     DEFAULT_OPTIONS,
 
@@ -129,7 +136,7 @@ export default () => {
     addWin,
     addLose,
     level,
-    selectedLevel,
+    maxAchievedLevel,
     isMaxLevel,
     canPlayCustomGames,
     // for tests

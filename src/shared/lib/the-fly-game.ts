@@ -56,7 +56,7 @@ export default class GameEngine {
 
   constructor(options: Options = {}) {
     this.step = 0;
-    this.fieldSize = options.fieldSize ?? 5;
+    this.fieldSize = options.fieldSize || 5;
     this.allowFliesCollisions = options.allowFliesCollisions || false;
     this.movementStrategy = options.movementStrategy ?? "одна случайная";
 

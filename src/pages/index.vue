@@ -53,6 +53,7 @@ const isCustom = ref(false);
     v-if="!game && isCustom"
     v-model:settings="options"
     @saved="handleStartCustom"
+    @back="handleLeave"
   />
 
   <PlayGame

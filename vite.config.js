@@ -18,8 +18,8 @@ export default defineConfig({
             registerType: "autoUpdate", // Автоматическое обновление при изменениях
 
             manifest: {
-                name: "Муха - фотографическая память",
-                short_name: "Муха",
+                name: "Тренажер «Муха» - фотографическая память, визуализация, пространственное мышление",
+                short_name: "Тренажер «Муха»",
                 start_url: "https://muha.it-wor.kz/#/",
                 display: "standalone",
                 background_color: "#ffffff",
