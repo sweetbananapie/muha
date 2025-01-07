@@ -96,7 +96,7 @@ const handleCatch = () => {
     messages.value = ["Вы выиграли"];
     if (props.countWinsAndLoses) emit("win");
   } else {
-    messages.value = ["Вы проиграли\n\nМуха не в ловушке"];
+    messages.value = ["Вы проиграли\nМуха не в ловушке"];
     if (props.countWinsAndLoses) emit("loose");
   }
 };
@@ -112,7 +112,7 @@ const handleFree = () => {
     visible.value = true;
     endOfGame.value = true;
     if (props.countWinsAndLoses) emit("loose");
-    messages.value = ["Вы проиграли\n\nМуха в ловушке"];
+    messages.value = ["Вы проиграли\nМуха в ловушке"];
   }
 };
 const handleRestart = () => {
@@ -129,7 +129,7 @@ const handleRestart = () => {
   </div>
   <div
     class="relative flex-grow-0 flex-shrink-1 overflow-auto"
-    :class="{ 'eye-close': !visible }"
+    :class="{ 'eye-close': !visible, 'thin-borders': fieldSize > 4 }"
   >
     <div
       class="grid w-full"
@@ -238,6 +238,24 @@ const handleRestart = () => {
 }
 .borderRight {
   @apply border-r-[8px];
+}
+.thin-borders .cell {
+  @apply border-[2px];
+}
+.thin-borders .edge {
+  @apply border-none;
+}
+.thin-borders .borderTop {
+  @apply border-t-[4px];
+}
+.thin-borders .borderBottom {
+  @apply border-b-[4px];
+}
+.thin-borders .borderLeft {
+  @apply border-l-[4px];
+}
+.thin-borders .borderRight {
+  @apply border-r-[4px];
 }
 
 .edge {

@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="currentMessage"
-    class="absolute top-1/2 left-1/2 z-50 p-4 bg-my-purple text-white rounded-lg shadow-lg text-center"
+    class="absolute top-1/2 left-1/2 z-50 p-4 bg-my-purple text-white rounded-lg shadow-lg text-center whitespace-pre-line"
     :class="{ 'animate-fade-out': fadingOut, visible: !fadingOut }"
     style="transform: translate(-50%, -50%); transform-origin: top left"
     @animationend="handleAnimationEnd"

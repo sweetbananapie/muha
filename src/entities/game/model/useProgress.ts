@@ -2,30 +2,130 @@ import { useLocalStorage } from "@vueuse/core";
 import dayjs from "dayjs";
 import { computed } from "vue";
 
-const LEVEL_UP_WINS = 10;
+const LEVEL_UP_WINS = 7;
 const MIN_LEVEL = 1;
-const MAX_LEVEL = 12;
 const STORAGE_PREFFIX = "";
 
 const DEFAULT_OPTIONS = {
-  fieldSize: 5,
+  fieldSize: 4,
   fliesCount: 1,
   trapsCount: 0,
   allowDiagonalMoves: false,
   allowFliesCollisions: false,
   fliesSpawnStrategy: "random" as "random" | "center",
+  fliesMinimumSteps: 3,
 };
 
-const useStorage = <T>(key: string, value: T) => {
-  return useLocalStorage(`${STORAGE_PREFFIX}${key}`, value);
-};
+// Массив уровней сложности
+const LEVELS_CONFIG = [
+  // 4 клетки, 1 муха, минимум ходов 3, стратегия рандом, диагональные ходы запрещены
+  {
+    fieldSize: 4,
+    fliesMinimumSteps: 3,
+    fliesSpawnStrategy: "random",
+    allowDiagonalMoves: false,
+    trapsCount: 0,
+  },
+
+  // 4 клетки, 1 муха, минимум ходов 5, стратегия рандом, диагональные ходы разрешены
+  { fieldSize: 4, fliesMinimumSteps: 5, allowDiagonalMoves: true },
+
+  // 5 клеток, 1 муха, минимум ходов 7, стратегия рандом
+  { fieldSize: 5, fliesMinimumSteps: 7 },
+
+  // стратегия центр, 1 ловушка
+  { fliesSpawnStrategy: "center", trapsCount: 1 },
+
+  // 6 клеток, 1 муха, минимум ходов 3, 0 ловушек
+  {
+    fieldSize: 6,
+    fliesSpawnStrategy: "random",
+    fliesMinimumSteps: 3,
+    trapsCount: 0,
+  },
+
+  // 1 ловушка
+  { trapsCount: 1 },
+
+  // 2 ловушки
+  { trapsCount: 2 },
+
+  // 7 клеток, 1 муха, минимум ходов 3, 0 ловушек
+  { fieldSize: 7, fliesMinimumSteps: 3, trapsCount: 0 },
+
+  // стратегия центр
+  { fliesSpawnStrategy: "center" },
+
+  // 1 ловушка
+  { trapsCount: 1 },
+
+  // 2 ловушки
+  { trapsCount: 2 },
+
+  // 8 клеток, 1 муха, минимум ходов 3, 0 ловушек
+  {
+    fieldSize: 8,
+    fliesSpawnStrategy: "random",
+    fliesMinimumSteps: 3,
+    trapsCount: 0,
+  },
+
+  // 1 ловушка
+  { trapsCount: 1 },
+
+  // 2 ловушки
+  { trapsCount: 2 },
+
+  // 9 клеток, 1 муха, минимум ходов 3, 0 ловушек
+  { fieldSize: 9, fliesMinimumSteps: 3, trapsCount: 0 },
+
+  // стратегия центр
+  { fliesSpawnStrategy: "center" },
+
+  // 1 ловушка
+  { trapsCount: 1 },
+
+  // 2 ловушки
+  { trapsCount: 2 },
+
+  // 10 клеток, 1 муха, минимум ходов 3, 0 ловушек
+  {
+    fieldSize: 10,
+    fliesSpawnStrategy: "random",
+    fliesMinimumSteps: 3,
+    trapsCount: 0,
+  },
+
+  // 1 ловушка
+  { trapsCount: 1 },
+
+  // 2 ловушки
+  { trapsCount: 2 },
+
+  // 10 клеток, 2 мухи, минимум ходов 3, 0 ловушек
+  { fliesCount: 2, trapsCount: 0 },
+
+  // 1 ловушка
+  { trapsCount: 1 },
+
+  // 2 ловушки
+  { trapsCount: 2 },
+] as const;
+
+const MAX_LEVEL = LEVELS_CONFIG.length;
 
 export default () => {
-  const games = useStorage("games", 0);
-  const winsRecord = useStorage("winsRecord", 0);
+  const games = useLocalStorage("games", 0);
+  const winsRecord = useLocalStorage("winsRecord", 0);
 
-  const dateRegister = useStorage("dateStart", dayjs().format("YYYY-MM-DD"));
-  const _lastPlayed = useStorage("lastPlayed", dayjs().format("YYYY-MM-DD"));
+  const dateRegister = useLocalStorage(
+    "dateStart",
+    dayjs().format("YYYY-MM-DD")
+  );
+  const _lastPlayed = useLocalStorage(
+    "lastPlayed",
+    dayjs().format("YYYY-MM-DD")
+  );
 
   // Сколько дней сыграно хотя бы одна игра
   const daysPlayed = computed(() => {
@@ -36,44 +136,20 @@ export default () => {
   });
 
   // Максимальный рекорд дней подряд, когда была хотя бы одна игра
-  const daysRecord = useStorage("daysRecord", 0);
+  const daysRecord = useLocalStorage("daysRecord", 0);
 
-  const level = useStorage("level", 1);
-  const maxAchievedLevel = useStorage("maxAchievedLevel", 1);
+  const level = useLocalStorage("level", 1);
+  const maxAchievedLevel = useLocalStorage("maxAchievedLevel", 1);
 
   const recomendedOptions = computed(() => {
-    const currentLevel = level.value;
-
-    // Параметры зависят от текущего уровня
-    const options = { ...DEFAULT_OPTIONS };
-
-    if (currentLevel >= 2) options.allowDiagonalMoves = true;
-    if (currentLevel >= 3) options.fieldSize = 6;
-    if (currentLevel >= 4) options.fieldSize = 7;
-    if (currentLevel >= 5) options.fieldSize = 8;
-    if (currentLevel >= 6) options.fieldSize = 9;
-    if (currentLevel >= 7) options.fieldSize = 10;
-    if (currentLevel >= 8) {
-      options.fliesCount = 2;
-      options.allowDiagonalMoves = false;
-    }
-    if (currentLevel >= 9) options.allowDiagonalMoves = true;
-    if (currentLevel >= 10) {
-      options.trapsCount = 1;
-      options.allowDiagonalMoves = false;
-    }
-    if (currentLevel >= 11) options.allowDiagonalMoves = true;
-    if (currentLevel >= 12) {
-      options.trapsCount = 2;
-      options.allowDiagonalMoves = false;
-    }
-
-    // отдельная настройка для fliesSpawnStrategy
-    if (options.fieldSize % 2 && options.fliesCount === 1) {
-      options.fliesSpawnStrategy = "center";
-    }
-
-    return options;
+    const currentLevel = Math.min(level.value, MAX_LEVEL) - 1; // Ограничиваем уровень до максимального
+    return LEVELS_CONFIG.slice(0, currentLevel + 1).reduce(
+      (options, levelConfig) => ({
+        ...options,
+        ...levelConfig,
+      }),
+      { ...DEFAULT_OPTIONS }
+    );
   });
 
   const syncMaxLevel = () =>
@@ -97,7 +173,7 @@ export default () => {
       }
     }
 
-    // Уровень апа каждый n игр
+    // каждый n игр
     if (
       level.value < MAX_LEVEL &&
       winsRecord.value &&
@@ -106,7 +182,11 @@ export default () => {
       level.value++;
       // увеличить максимально достигнутый левел
       syncMaxLevel();
+
+      return { isLevelUp: true };
     }
+
+    return { isLevelUp: false };
   };
 
   const addLose = () => {
@@ -124,7 +204,25 @@ export default () => {
   const isMaxLevel = computed(() => level.value >= MAX_LEVEL);
   const canPlayCustomGames = computed(() => games.value > 1);
 
+  const _lastOpenedDate = useLocalStorage(
+    "lastOpenedDate",
+    dayjs().format("YYYY-MM-DD")
+  );
+
+  // Сколько дней пользователь хотя бы раз заходил в игру
+  const daysGameOpened = useLocalStorage("daysGameOpened", 1);
+
+  // Функция для обновления даты последнего посещения игры
+  const syncLastOpenedDate = () => {
+    const currentDate = dayjs().format("YYYY-MM-DD");
+    if (_lastOpenedDate.value !== currentDate) {
+      _lastOpenedDate.value = currentDate; // Обновляем дату последнего посещения
+      daysGameOpened.value++;
+    }
+  };
+
   const beforeUse = () => {
+    syncLastOpenedDate();
     syncMaxLevel();
   };
 
@@ -149,7 +247,10 @@ export default () => {
     maxAchievedLevel,
     isMaxLevel,
     canPlayCustomGames,
+
+    daysGameOpened,
     // for tests
     _lastPlayed,
+    _lastOpenedDate,
   };
 };

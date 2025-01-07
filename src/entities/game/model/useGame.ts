@@ -24,7 +24,7 @@ export default () => {
   const nextStep = () => {
     const steps = game.value?.nextStep();
     const messages = steps?.map((item) =>
-      game.value?.flies.length === 1 ? item.ru! : `${item.id} ${item.ru!}`
+      game.value?.flies.length === 1 ? item.ru! : `Муха ${item.ru!}`
     );
     messages?.forEach((item) => console.log(item));
     return messages;

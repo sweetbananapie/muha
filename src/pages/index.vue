@@ -37,7 +37,15 @@ const handleLoose = () => {
   progress.addLose();
 };
 const handleWin = () => {
-  progress.addWin();
+  const { isLevelUp } = progress.addWin();
+  if (isLevelUp) {
+    isCustom.value = false;
+    game.value = null;
+    messages.value = ["Вы выиграли и перешли на новый уровень!"];
+    setTimeout(() => {
+      messages.value = [];
+    }, 1000);
+  }
 };
 const isCustom = ref(false);
 </script>

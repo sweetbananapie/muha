@@ -20,6 +20,52 @@ const progressText = computed(() => {
     progress.LEVEL_UP_WINS
   }`;
 });
+
+function getDayWord(days: number) {
+  if (days % 10 === 1 && days % 100 !== 11) {
+    return "день";
+  } else if (
+    [2, 3, 4].includes(days % 10) &&
+    ![12, 13, 14].includes(days % 100)
+  ) {
+    return "дня";
+  } else {
+    return "дней";
+  }
+}
+
+// Массив поздравлений для первых 7 дней
+const basicMessages = [
+  "Так держать!",
+  "Вы великолепны!",
+  "Вас не остановить!",
+  "Вы на верном пути!",
+  "Вы вдохновляете!",
+  "Вашему упорству можно только позавидовать!",
+  "Это только начало великих дел!",
+];
+
+// Массив вдохновляющих сообщений для дней больше 60
+const inspiringMessages = [
+  "Невероятно!",
+  "Вы уже на вершине!",
+  "Вы доказали себе, что способны на всё!",
+  "Это просто впечатляюще!",
+  "Вы вдохновляете!",
+  "Ваши достижения поражают!",
+  "Вы делаете невозможное возможным!",
+];
+
+// Функция для получения поздравления в зависимости от дня
+function getCongratulationMessage(days: number): string {
+  if (days <= 60) {
+    // Цикл из 7 сообщений для дней до 60
+    return basicMessages[(days - 1) % 7];
+  } else {
+    // Цикл из 7 вдохновляющих сообщений для дней выше 60
+    return inspiringMessages[(days - 1) % 7];
+  }
+}
 </script>
 
 <template>
@@ -39,22 +85,20 @@ const progressText = computed(() => {
           progress.selectedLevel.value
         }}</span>
       </div> -->
-      <div class="text-2xl leading-none text-center mb-4 text-my-green">
+      <div class="text-2xl text-center text-my-green">
         <span>
-          <template
-            v-if="progress.maxAchievedLevel.value >= progress.MAX_LEVEL"
-          >
+          <template v-if="progress.level.value >= progress.MAX_LEVEL">
             Максимальный уровень
           </template>
           <template v-else> {{ progress.level.value }} уровень </template>
         </span>
         <div
           v-if="progress.maxAchievedLevel.value > progress.MIN_LEVEL"
-          class="inline-block w-4 h-4 settings-icon"
+          class="inline-block w-6 h-6 settings-icon relative top-[5px] animate-rotate"
           @click="showLevelModal = true"
         ></div>
       </div>
-      <div class="mb-4">
+      <div v-if="progress.level.value < progress.MAX_LEVEL" class="my-4">
         <div class="text-md mb-4">
           Побед подряд до следующего уровня:
           <span class="text-nowrap">{{ progressText }}</span>
@@ -67,24 +111,35 @@ const progressText = computed(() => {
         </div>
       </div>
     </div>
+
+    <div
+      v-if="progress.daysGameOpened.value > 1"
+      class="w-full max-w-md bg-white dark:bg-gray-800 shadow-lg rounded-xl p-6 text-center"
+    >
+      <p>
+        Вы занимаетесь с нами уже {{ progress.daysGameOpened.value }}
+        {{ getDayWord(progress.daysGameOpened.value) }}!
+      </p>
+      <p>{{ getCongratulationMessage(progress.daysGameOpened.value) }}</p>
+    </div>
   </div>
 
   <div class="flex flex-col gap-4 justify-center py-4 mt-auto">
     <button
-      class="w-full p-3 border-4 rounded-lg border-my-purple text-my-purple font-bold hover:bg-my-purple hover:text-white"
+      class="w-full p-2 border-4 rounded-lg border-my-purple text-my-purple font-bold"
       @click="showInstructionsModal = true"
     >
       Как и&nbsp;зачем играть?
     </button>
     <button
       v-if="progress.canPlayCustomGames.value"
-      class="w-full p-3 border-4 rounded-lg border-my-purple text-my-purple font-bold"
+      class="w-full p-2 border-4 rounded-lg border-my-purple text-my-purple font-bold"
       @click="emit('customize')"
     >
       Играть на&nbsp;моих правилах
     </button>
     <button
-      class="w-full p-3 border-4 rounded-lg border-my-green text-my-green font-bold"
+      class="w-full p-2 border-4 rounded-lg border-my-green text-my-green font-bold"
       @click="emit('start')"
     >
       Начать игру!
@@ -115,7 +170,7 @@ const progressText = computed(() => {
       </p>
       <div>
         <button
-          class="w-full p-3 border-4 rounded-lg border-my-green text-my-green font-bold hover:bg-my-green hover:text-white"
+          class="w-full p-2 border-4 rounded-lg border-my-green text-my-green font-bold"
           @click="showInstructionsModal = false"
         >
           Понятно!
@@ -143,8 +198,7 @@ const progressText = computed(() => {
         <template v-for="level in progress.MAX_LEVEL">
           <div
             :class="{
-              'dark:opacity-20 opacity-40':
-                level > progress.maxAchievedLevel.value,
+              hidden: level > progress.maxAchievedLevel.value,
               'opacity-100': level <= progress.maxAchievedLevel.value,
               '!opacity-100 text-my-green text-lg':
                 level === progress.level.value,
@@ -167,10 +221,10 @@ const progressText = computed(() => {
       </div>
 
       <button
-        class="w-full mt-4 p-3 border-4 rounded-lg border-my-purple text-my-purple font-bold hover:bg-my-purple hover:text-white"
+        class="w-full mt-4 p-2 border-4 rounded-lg border-my-purple text-my-purple font-bold"
         @click="showLevelModal = false"
       >
-        Отмена! Галя!
+        {{ "Отмена" + (Math.random() < 0.02 ? "! Галя!" : "") }}
       </button>
     </div>
   </div>
@@ -182,5 +236,21 @@ const progressText = computed(() => {
   mask: url(../../../../shared/assets/images/settings.svg) no-repeat center;
   mask-size: 100%;
   @apply bg-my-purple opacity-80;
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(90deg);
+  }
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+.animate-rotate {
+  animation: rotate 3.5s linear infinite;
 }
 </style>

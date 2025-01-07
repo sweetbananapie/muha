@@ -29,23 +29,18 @@ export default defineConfig({
                 theme_color: "#ffffff",
                 icons: [
                     {
-                        src: "/icon-192x192.png",
+                        src: "/icon-192.png",
                         sizes: "192x192",
                         type: "image/png",
                     },
                     {
-                        src: "/icon-512x512.png",
-                        sizes: "512x512",
-                        type: "image/png",
-                    },
-                    {
-                        src: "/icon-512x512-any.png",
+                        src: "/icon-512-any.png",
                         sizes: "512x512",
                         type: "image/png",
                         purpose: "any",
                     },
                     {
-                        src: "/icon-512x512-maskable.png",
+                        src: "/icon-512-maskable.png",
                         sizes: "512x512",
                         type: "image/png",
                         purpose: "maskable",
@@ -53,6 +48,44 @@ export default defineConfig({
                 ],
                 id: "flyvisualmemory",
                 dir: "ltr",
+                screenshots: [
+                    {
+                        src: 'screenshots/screenshot-1.png',
+                        sizes: '750x1332',
+                        type: 'image/png',
+                        platform: 'narrow'
+                    },
+                    {
+                        src: 'screenshots/screenshot-2.png',
+                        sizes: '750x1332',
+                        type: 'image/png',
+                        platform: 'narrow'
+                    },
+                    {
+                        src: 'screenshots/screenshot-3.png',
+                        sizes: '750x1332',
+                        type: 'image/png',
+                        platform: 'narrow'
+                    },
+                    {
+                        src: 'screenshots/screenshot-4.png',
+                        sizes: '750x1332',
+                        type: 'image/png',
+                        platform: 'narrow'
+                    },
+                    {
+                        src: 'screenshots/screenshot-5.png',
+                        sizes: '750x1332',
+                        type: 'image/png',
+                        platform: 'narrow'
+                    },
+                    {
+                        src: 'screenshots/screenshot-6.png',
+                        sizes: '750x1332',
+                        type: 'image/png',
+                        platform: 'narrow'
+                    }
+                ]
             },
 
             workbox: {

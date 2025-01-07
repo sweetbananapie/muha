@@ -189,13 +189,13 @@ const handleBack = () => {
   <div class="flex flex-col gap-4 justify-center py-4 mt-auto">
     <button
       @click="handleBack"
-      class="p-3 border-4 rounded-lg border-my-purple text-my-purple font-bold"
+      class="p-2 border-4 rounded-lg border-my-purple text-my-purple font-bold"
     >
-      Отмена! Галя!
+      {{ "Отмена" + (Math.random() < 0.02 ? "! Галя!" : "") }}
     </button>
     <button
       @click="handleSaved"
-      class="p-3 border-4 rounded-lg border-my-green text-my-green font-bold"
+      class="p-2 border-4 rounded-lg border-my-green text-my-green font-bold"
     >
       Начать игру!
     </button>
